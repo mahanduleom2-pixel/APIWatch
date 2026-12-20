@@ -1,104 +1,223 @@
-# APIWatch
+# APIWatch – Smart API Health Monitoring & Performance Dashboard
 
-## Smart API Health Monitoring and Performance Dashboard
+APIWatch is a full-stack web application that helps developers monitor the availability and performance of their APIs. It provides manual and automatic health checks, response-time tracking, uptime statistics, monitoring history, and a centralized dashboard.
 
-APIWatch is a full-stack MERN application for monitoring API availability and performance. It provides a centralized dashboard for tracking endpoint status, response times, uptime, and health trends.
+## Features and Functionality
 
-## Technology stack
+- **User Authentication:** Secure registration and login using bcrypt password hashing and JWT authentication.
+- **API Management:** Add, edit, delete, pause, and resume monitored APIs.
+- **Manual Health Checks:** Check API availability using GET and HEAD requests.
+- **Automatic Monitoring:** Automatically monitors active APIs every five minutes.
+- **Performance Tracking:** Records response times, HTTP status codes, and monitoring timestamps.
+- **Dashboard:** Displays monitoring statistics, API status, and performance information.
+- **Monitoring History:** View previous checks and failure records.
+- **URL Security:** Validates API URLs and blocks private, local, and metadata addresses to help prevent SSRF attacks.
+- **Responsive Interface:** Designed to work on desktop, tablet, and mobile screens.
 
-- React.js with Vite
-- Node.js and Express.js
-- MongoDB and Mongoose
-- Axios
-- Recharts
-- JWT and bcrypt
+## Technologies Used
 
-## Project structure
+| Area | Technologies |
+|---|---|
+| Frontend | React, Vite, JavaScript, CSS |
+| Backend | Node.js, Express.js |
+| Database | MongoDB, Mongoose |
+| Authentication | JWT, bcrypt |
+| HTTP Requests | Axios |
+| Charts | Recharts |
+| Scheduling | node-cron |
+| Testing | Backend integration tests |
+| Development Assistance | Code0 |
+
+## Application Architecture
+
+APIWatch follows a client-server architecture.
+
+```mermaid
+flowchart TD
+    A[User] --> B[React Frontend]
+    B --> C[Express REST API]
+    C --> D[JWT Authentication]
+    C --> E[API Management]
+    C --> F[Monitoring Engine]
+    F --> G[External APIs]
+    F --> H[Monitoring Results]
+    E --> I[(MongoDB)]
+    H --> I
+    J[node-cron Scheduler] --> F
+    I --> C
+    C --> B
+```
+
+**Architecture overview:**
+
+1. The React frontend communicates with the Express backend through REST API endpoints.
+2. JWT middleware protects authenticated routes.
+3. MongoDB stores users, monitored APIs, and monitoring results.
+4. The monitoring engine performs secure health checks against configured APIs.
+5. The node-cron scheduler triggers automatic monitoring every five minutes.
+6. Dashboard and history endpoints provide monitoring data to the frontend.
+
+## Setup and Installation
+
+### Prerequisites
+
+Install the following:
+
+- Node.js and npm
+- MongoDB Community Server or a MongoDB Atlas database
+- Git
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/mahanduleom2-pixel/APIWatch.git
+cd APIWatch
+```
+
+### 2. Set up the backend
+
+```bash
+cd server
+npm install
+```
+
+Create a `.env` file in the `server` directory using `.env.example` as a reference.
+
+Configure the required environment variables, including your MongoDB connection string and JWT configuration. Use your own secure JWT secret and never commit real credentials.
+
+For a local MongoDB installation, the database connection string can be:
+
+```env
+MONGODB_URI=mongodb://127.0.0.1:27017/apiwatch
+```
+
+### 3. Start the backend
+
+From the `server` directory:
+
+```bash
+npm run dev
+```
+
+The backend runs on port 5000 by default.
+
+Health endpoint:
 
 ```text
-APIWatch/
-├── client/   # React frontend
-└── server/   # Express and MongoDB backend
+http://127.0.0.1:5000/api/health
 ```
 
-## Getting started
+### 4. Set up the frontend
 
-### Requirements
-
-- Node.js 22.12 or newer (or Node.js 20.19 or newer)
-- npm
-- MongoDB, local or hosted
-
-### Frontend
-
-From the repository root:
+Open a second terminal:
 
 ```bash
-npm --prefix client install
-npm --prefix client run dev
+cd client
+npm install
 ```
 
-Copy `client/.env.example` to `client/.env.local` and set `VITE_API_BASE_URL` to the backend API origin (for local development, `http://localhost:5000/api`). The value is public frontend configuration; never put secrets in `VITE_*` variables.
+Create the frontend environment file using `client/.env.example` as a reference. Configure any required frontend variables according to that example.
 
-### Backend
+### 5. Start the frontend
 
-From the repository root:
+From the `client` directory:
 
 ```bash
-npm --prefix server install
-npm --prefix server run dev
+npm run dev
 ```
 
-Copy `server/.env.example` to `server/.env`. Set `MONGODB_URI` to your MongoDB connection string, generate a unique random `JWT_SECRET` of at least 32 characters, choose an appropriate JWT expiry, and set `CORS_ORIGINS` to the comma-separated frontend origins allowed to call the API. The example origins are for local Vite development; replace them for deployment. Never commit environment files containing secrets.
+Open the local frontend address displayed by Vite, normally:
 
-For production, start the backend with `npm --prefix server start`. Build the frontend with `npm --prefix client run build`; the static output is written to `client/dist`.
+```text
+http://127.0.0.1:5173/
+```
 
-## Dashboard
+The Vite development server proxies API requests to the backend.
 
-The responsive React dashboard includes login and registration, a protected overview, API management, manual checks, and monitoring history. JWTs are kept in browser session storage for the active tab session. The frontend reads the backend base URL from `VITE_API_BASE_URL`, falling back to `/api` for same-origin deployments.
+## Running Tests and Production Build
 
-The authenticated `GET /api/dashboard/summary` endpoint supplies API totals, latest per-API status, and 24-hour check metrics. `GET /api/monitoring/history` supplies bounded, filterable history for charts and incident logs. Dashboard uptime is the ratio of successful recorded checks to all recorded checks in the last 24 hours, not a time-weighted SLA. APIs without a check appear as `UNKNOWN`.
-
-## Authentication API
-
-- `POST /api/auth/register` — JSON body: `{ "name": "Ada", "email": "ada@example.com", "password": "a-long-password" }`. Returns a JWT and safe user profile.
-- `POST /api/auth/login` — JSON body: `{ "email": "ada@example.com", "password": "a-long-password" }`. Returns a JWT and safe user profile.
-- `GET /api/auth/me` — requires `Authorization: Bearer <token>` and returns the authenticated user's safe profile.
-
-Passwords must be at least 8 characters and no more than 72 UTF-8 bytes. Email addresses are trimmed and stored in lowercase. Password hashes are never included in API responses.
-
-The browser logout action clears the tab's session token; signed tokens remain valid at the backend until their configured expiry. Use an appropriately short production expiry; immediate server-side invalidation would require a revocation/session mechanism.
-
-Run backend integration tests with:
+Backend tests:
 
 ```bash
-npm --prefix server test
+cd server
+npm test
 ```
 
-## Monitored API management
+Frontend lint:
 
-All API-management routes require `Authorization: Bearer <token>`:
+```bash
+cd client
+npm run lint
+```
 
-- `POST /api/apis` — create with JSON `{ "name": "Public API", "url": "https://api.example.com/health", "method": "GET", "description": "Optional" }`.
-- `GET /api/apis` — list the authenticated user's APIs.
-- `GET /api/apis/:id` — retrieve one owned API.
-- `PUT /api/apis/:id` — replace its details using the same fields as create.
-- `DELETE /api/apis/:id` — delete an owned API.
+Frontend production build:
 
-Only HTTP(S) URLs resolving exclusively to public IP addresses are accepted. Local, private, link-local, metadata, and selected sensitive service-port targets are rejected.
+```bash
+npm run build
+```
 
-## Manual API health checks
+## Screenshots and Demonstration
 
-- `POST /api/apis/:id/check` — requires `Authorization: Bearer <token>` and checks an API owned by the authenticated user. Checks support only the saved `GET` or `HEAD` method; other configured methods are recorded as `DOWN` without making a request.
+Screenshots of the actual application will be added here.
 
-Each check stores its `UP`/`DOWN` status, HTTP status code when available, response time in milliseconds, timestamp, and a safe failure category. Requests have a 10-second limit, read at most 64 KiB of response data, and follow at most three redirects. DNS is re-resolved and checked before every connection and redirect; the connection is pinned to a validated public IP address. Response bodies are discarded. To bound outbound resource use, the backend allows one active check per API and two concurrent checks per user in each server process; excess requests receive `429`. Checks can be triggered manually from the API management page; active APIs are also checked automatically every five minutes.
+| Screenshot | Description |
+|---|---|
+| Dashboard | Monitoring statistics and API status |
+| API Management | Add, edit, pause, and manage APIs |
+| Monitoring History | Historical checks and response times |
+| Authentication | Registration and login |
 
-## Automatic monitoring
+## Screenshots
 
-Active APIs are checked automatically every five minutes by the backend scheduler. APIs default to active; set `isActive` to `false` on create or update to pause automatic checks, and set it back to `true` to resume them. Each scheduler scan streams API records and processes at most two at a time, reusing the same secure monitoring service and its per-API/per-user limits. A failed check is recorded and does not prevent later APIs from being checked. The scheduler stops and waits for an active scan during graceful SIGINT/SIGTERM shutdown.
+### Dashboard
+![APIWatch Dashboard](docs/screenshots/dashboard.png)
 
-The scheduler and concurrency limits are in-memory and run independently in each server process. With multiple instances, each instance starts its own five-minute schedule and may duplicate checks; effective concurrency limits also multiply by the instance count. Use a shared distributed scheduler/lease or job queue before running multiple production instances if checks must be coordinated.
+### Monitored APIs
+![Monitored APIs](docs/screenshots/apis.png)
 
-## Production readiness
+### Monitoring History
+![Monitoring History](docs/screenshots/history.png)
 
-Deploy behind HTTPS, configure `CORS_ORIGINS` with only the exact trusted frontend origins, and provide `MONGODB_URI`, a unique high-entropy `JWT_SECRET`, `JWT_EXPIRES_IN`, and `PORT` through the hosting platform's secret/configuration manager. Do not copy real credentials into frontend `VITE_*` variables or commit `.env` files. Ensure MongoDB backups and network access controls are configured. The in-memory scheduler runs once per server process, so coordinate monitoring through a distributed scheduler/lease before deploying multiple backend instances.
+### Login Page
+![Login Page](docs/screenshots/login.png)
+
+**Demonstration video:** [Add demonstration video link]
+
+## AI Development Experience – Code0
+
+Code0 was used as an AI-assisted development tool throughout the development of APIWatch. It helped plan the project, implement features, review code, identify issues, and support testing.
+
+The development process was divided into phases. I reviewed the proposed plans, approved implementation tasks, tested the resulting functionality, and worked through issues identified during verification.
+
+### Specific tasks completed with Code0
+
+1. **Project Initialization:** Used Code0 to establish the React/Vite frontend, Express backend, dependencies, project structure, and configuration files.
+
+2. **Authentication and Security:** Used Code0 to implement user registration, login, password hashing, JWT authentication, protected routes, and secure API URL validation.
+
+3. **API Health Monitoring:** Used Code0 to develop the monitoring engine, including GET and HEAD health checks, response-time recording, failure handling, and monitoring history.
+
+4. **Automatic Monitoring Scheduler:** Used Code0 to implement five-minute automatic monitoring using node-cron, including bounded execution, overlap prevention, and graceful shutdown.
+
+5. **Frontend Dashboard and Verification:** Used Code0 to build dashboard pages, API management, charts, and history views, and to support integration testing, security reviews, and final project verification.
+
+### What I learned
+
+Using Code0 helped me understand how to break a full-stack application into manageable development phases, work with AI-generated code, review implementation decisions, debug integration issues, and verify functionality through automated and manual testing.
+
+AI assistance was used as part of the development workflow, while I reviewed the implementation and tested the application locally.
+
+## Current Project Limitations
+
+- The application has been tested locally; a live production deployment has not yet been verified.
+- Server-side JWT revocation on logout is not implemented.
+- Authentication rate limiting should be added before production use.
+- The automatic scheduler uses in-memory coordination and needs distributed scheduling before running multiple backend instances.
+
+## Repository
+
+**GitHub:** https://github.com/mahanduleom2-pixel/APIWatch
+
+---
+
+Developed as a full-stack API monitoring project for the Frigga Cloud Software Developer Internship assessment.
