@@ -176,7 +176,9 @@ Screenshots of the actual application will be added here.
 ![Monitored APIs](docs/screenshots/apis.png)
 
 ### Monitoring History
-![Monitoring History](docs/screenshots/history.png)
+![Monitoring History 1](docs/screenshots/history1.png)
+
+![Monitoring History 2](docs/screenshots/history2.png)
 
 ### Login Page
 ![Login Page](docs/screenshots/login.png)
